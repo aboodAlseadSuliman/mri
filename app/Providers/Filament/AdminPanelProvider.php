@@ -28,6 +28,7 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
+            ->brandName('إدارة مواعيد MRI - المشفى الوطني بحمص')
             ->colors([
                 'primary' => Color::Amber,
             ])
