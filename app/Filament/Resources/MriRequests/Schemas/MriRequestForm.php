@@ -2,11 +2,11 @@
 
 namespace App\Filament\Resources\MriRequests\Schemas;
 
-use Filament\Forms\Components\DatePicker;
-use Filament\Forms\Components\DateTimePicker;
+use App\Models\MriRequest;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TimePicker;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 
@@ -54,7 +54,7 @@ class MriRequestForm
                                 'female' => 'أنثى',
                             ])
                             ->native(false),
-                        DatePicker::make('birth_date')
+                        \Filament\Forms\Components\DatePicker::make('birth_date')
                             ->label('تاريخ الميلاد'),
                         Textarea::make('address')
                             ->label('العنوان')
@@ -80,16 +80,17 @@ class MriRequestForm
                     ->preload()
                     ->default(fn () => auth()->id())
                     ->required(),
-                DateTimePicker::make('requested_at')
+                \Filament\Forms\Components\DateTimePicker::make('requested_at')
                     ->label('وقت استلام الطلب')
                     ->default(now())
                     ->required(),
-                DatePicker::make('expected_turn_date')
-                    ->label('التاريخ المتوقع للدور'),
                 TextInput::make('expected_turn_number')
                     ->label('رقم الدور المتوقع')
                     ->numeric()
-                    ->minValue(1),
+                    ->minValue(1)
+                    ->disabled()
+                    ->dehydrated(false)
+                    ->helperText('يتم توليد رقم الدور تلقائيًا عند تحديد تاريخ الموعد والحفظ.'),
                 Select::make('priority_level')
                     ->label('الأولوية')
                     ->options([
@@ -101,25 +102,23 @@ class MriRequestForm
                     ->default('normal'),
                 Select::make('request_status')
                     ->label('حالة الطلب')
-                    ->options([
-                        'pending' => 'قيد الانتظار',
-                        'accepted' => 'مقبول',
-                        'rejected' => 'مرفوض',
-                        'scheduled' => 'مجدول',
-                        'done' => 'تم التنفيذ',
-                        'cancelled' => 'ملغي',
-                    ])
+                    ->options(MriRequest::getStatusOptions())
                     ->native(false)
                     ->live()
                     ->required()
-                    ->default('pending'),
+                    ->default(MriRequest::STATUS_PENDING),
                 Textarea::make('rejection_reason')
                     ->label('سبب الرفض')
-                    ->visible(fn (Get $get): bool => $get('request_status') === 'rejected')
+                    ->visible(fn (Get $get): bool => $get('request_status') === MriRequest::STATUS_REJECTED)
                     ->columnSpanFull(),
-                DateTimePicker::make('scheduled_at')
-                    ->label('موعد التنفيذ'),
-                DateTimePicker::make('done_at')
+                \Filament\Forms\Components\DatePicker::make('scheduled_at')
+                    ->label('تاريخ الموعد المحدد')
+                    ->visible(fn (Get $get): bool => in_array($get('request_status'), [MriRequest::STATUS_ACCEPTED, MriRequest::STATUS_DONE], true)),
+                TimePicker::make('appointment_time')
+                    ->label('وقت الموعد')
+                    ->seconds(false)
+                    ->visible(fn (Get $get): bool => in_array($get('request_status'), [MriRequest::STATUS_ACCEPTED, MriRequest::STATUS_DONE], true)),
+                \Filament\Forms\Components\DateTimePicker::make('done_at')
                     ->label('وقت الإنجاز'),
                 Textarea::make('notes')
                     ->label('ملاحظات')

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\MriRequests\Tables;
 
+use App\Models\MriRequest;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -35,10 +36,6 @@ class MriRequestsTable
                     ->label('تاريخ الاستلام')
                     ->dateTime()
                     ->sortable(),
-                TextColumn::make('expected_turn_date')
-                    ->label('الدور المتوقع')
-                    ->date()
-                    ->sortable(),
                 TextColumn::make('expected_turn_number')
                     ->label('رقم الدور')
                     ->numeric()
@@ -57,28 +54,18 @@ class MriRequestsTable
                 TextColumn::make('request_status')
                     ->label('الحالة')
                     ->badge()
-                    ->color(fn (string $state): string => match ($state) {
-                        'accepted' => 'success',
-                        'rejected' => 'danger',
-                        'scheduled' => 'warning',
-                        'done' => 'info',
-                        'cancelled' => 'gray',
-                        default => 'primary',
-                    })
-                    ->formatStateUsing(fn (string $state): string => match ($state) {
-                        'pending' => 'قيد الانتظار',
-                        'accepted' => 'مقبول',
-                        'rejected' => 'مرفوض',
-                        'scheduled' => 'مجدول',
-                        'done' => 'تم التنفيذ',
-                        'cancelled' => 'ملغي',
-                        default => $state,
-                    }),
+                    ->color(fn (string $state): string => MriRequest::getStatusColor($state))
+                    ->formatStateUsing(fn (string $state): string => MriRequest::getStatusLabel($state) ?? $state),
                 TextColumn::make('scheduled_at')
-                    ->label('موعد التنفيذ')
-                    ->dateTime()
+                    ->label('تاريخ الموعد')
+                    ->date()
                     ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                    ->toggleable(),
+                TextColumn::make('appointment_time')
+                    ->label('وقت الموعد')
+                    ->time('H:i')
+                    ->sortable()
+                    ->toggleable(),
                 TextColumn::make('done_at')
                     ->label('وقت الإنجاز')
                     ->dateTime()
@@ -93,14 +80,7 @@ class MriRequestsTable
             ->filters([
                 SelectFilter::make('request_status')
                     ->label('الحالة')
-                    ->options([
-                        'pending' => 'قيد الانتظار',
-                        'accepted' => 'مقبول',
-                        'rejected' => 'مرفوض',
-                        'scheduled' => 'مجدول',
-                        'done' => 'تم التنفيذ',
-                        'cancelled' => 'ملغي',
-                    ]),
+                    ->options(MriRequest::getStatusOptions()),
                 SelectFilter::make('priority_level')
                     ->label('الأولوية')
                     ->options([

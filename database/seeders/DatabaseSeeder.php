@@ -80,15 +80,14 @@ class DatabaseSeeder extends Seeder
             foreach ($requests as $request) {
                 RequestStatusHistory::create([
                     'mri_request_id' => $request->id,
-                    'old_status' => $request->request_status === 'pending' ? null : 'pending',
+                    'old_status' => $request->request_status === MriRequest::STATUS_PENDING ? null : MriRequest::STATUS_PENDING,
                     'new_status' => $request->request_status,
                     'changed_by_user_id' => User::query()->inRandomOrder()->value('id') ?? $admin->id,
                     'change_note' => match ($request->request_status) {
-                        'accepted' => 'تم قبول الطلب بعد المراجعة.',
-                        'rejected' => 'تم رفض الطلب لسبب إداري أو طبي.',
-                        'scheduled' => 'تم تحديد موعد مبدئي للمريض.',
-                        'done' => 'تم تنفيذ صورة الرنين وإغلاق الطلب.',
-                        'cancelled' => 'تم إلغاء الطلب بناءً على المراجعة.',
+                        MriRequest::STATUS_ACCEPTED => 'تم قبول الطلب وتحديد بيانات الموعد عند الحاجة.',
+                        MriRequest::STATUS_REJECTED => 'تم رفض الطلب لسبب إداري أو طبي.',
+                        MriRequest::STATUS_DONE => 'تم تنفيذ صورة الرنين وإغلاق الطلب.',
+                        MriRequest::STATUS_CANCELLED => 'تم إلغاء الطلب بناءً على المراجعة.',
                         default => 'تم تسجيل الطلب وإضافته إلى قائمة الانتظار.',
                     },
                 ]);

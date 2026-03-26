@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\RequestStatusHistories\Schemas;
 
+use App\Models\MriRequest;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Schemas\Schema;
@@ -20,25 +21,11 @@ class RequestStatusHistoryForm
                     ->required(),
                 Select::make('old_status')
                     ->label('الحالة السابقة')
-                    ->options([
-                        'pending' => 'قيد الانتظار',
-                        'accepted' => 'مقبول',
-                        'rejected' => 'مرفوض',
-                        'scheduled' => 'مجدول',
-                        'done' => 'تم التنفيذ',
-                        'cancelled' => 'ملغي',
-                    ])
+                    ->options(MriRequest::getStatusOptions())
                     ->native(false),
                 Select::make('new_status')
                     ->label('الحالة الجديدة')
-                    ->options([
-                        'pending' => 'قيد الانتظار',
-                        'accepted' => 'مقبول',
-                        'rejected' => 'مرفوض',
-                        'scheduled' => 'مجدول',
-                        'done' => 'تم التنفيذ',
-                        'cancelled' => 'ملغي',
-                    ])
+                    ->options(MriRequest::getStatusOptions())
                     ->native(false)
                     ->required(),
                 Select::make('changed_by_user_id')
