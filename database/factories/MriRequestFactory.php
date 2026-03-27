@@ -16,7 +16,9 @@ class MriRequestFactory extends Factory
 {
     public function definition(): array
     {
-        $status = fake()->randomElement([
+        $arabicFaker = \Faker\Factory::create('ar_SA');
+
+        $status = $this->faker->randomElement([
             MriRequest::STATUS_PENDING,
             MriRequest::STATUS_PENDING,
             MriRequest::STATUS_ACCEPTED,
@@ -26,27 +28,27 @@ class MriRequestFactory extends Factory
             MriRequest::STATUS_CANCELLED,
         ]);
 
-        $requestedAt = Carbon::instance(fake()->dateTimeBetween('-20 days', 'now'));
+        $requestedAt = Carbon::instance($this->faker->dateTimeBetween('-20 days', 'now'));
         $expectedTurnDate = in_array($status, [MriRequest::STATUS_PENDING, MriRequest::STATUS_ACCEPTED], true)
             ? $requestedAt->copy()
-                ->addDays(fake()->numberBetween(10, 60))
-                ->setTime(fake()->numberBetween(8, 15), 0)
+                ->addDays($this->faker->numberBetween(10, 60))
+                ->setTime($this->faker->numberBetween(8, 15), 0)
             : null;
         $scheduledAt = in_array($status, [MriRequest::STATUS_ACCEPTED, MriRequest::STATUS_DONE], true)
-            ? $requestedAt->copy()->addDays(fake()->numberBetween(15, 60))->startOfDay()
+            ? $requestedAt->copy()->addDays($this->faker->numberBetween(15, 60))->startOfDay()
             : null;
         $appointmentTime = in_array($status, [MriRequest::STATUS_ACCEPTED, MriRequest::STATUS_DONE], true)
-            ? sprintf('%02d:00:00', fake()->numberBetween(8, 15))
+            ? sprintf('%02d:00:00', $this->faker->numberBetween(8, 15))
             : null;
         $doneAt = $status === MriRequest::STATUS_DONE
-            ? $scheduledAt?->copy()->setTime((int) substr((string) $appointmentTime, 0, 2), 0)->addHours(fake()->numberBetween(1, 3))
+            ? $scheduledAt?->copy()->setTime((int) substr((string) $appointmentTime, 0, 2), 0)->addHours($this->faker->numberBetween(1, 3))
             : null;
 
         return [
-            'request_number' => 'MRI-' . fake()->unique()->numerify('######'),
+            'request_number' => 'MRI-' . $this->faker->unique()->numerify('######'),
             'patient_id' => Patient::query()->inRandomOrder()->value('id'),
             'mri_type_id' => MriType::query()->inRandomOrder()->value('id'),
-            'referring_doctor_name' => fake('ar_SA')->randomElement([
+            'referring_doctor_name' => $arabicFaker->randomElement([
                 'د. أحمد يوسف',
                 'د. لينا العلي',
                 'د. سامر الخطيب',
@@ -58,10 +60,10 @@ class MriRequestFactory extends Factory
             'accepted_at' => null,
             'expected_turn_date' => $expectedTurnDate,
             'expected_turn_number' => null,
-            'priority_level' => fake()->randomElement(['normal', 'normal', 'normal', 'urgent']),
+            'priority_level' => $this->faker->randomElement(['normal', 'normal', 'normal', 'urgent']),
             'request_status' => $status,
             'rejection_reason' => $status === MriRequest::STATUS_REJECTED
-                ? fake('ar_SA')->randomElement([
+                ? $arabicFaker->randomElement([
                     'الطلب غير مكتمل',
                     'لا توجد استطبابات كافية',
                     'المريض بحاجة لمراجعة الطبيب المحول',
@@ -70,7 +72,7 @@ class MriRequestFactory extends Factory
             'scheduled_at' => $scheduledAt,
             'appointment_time' => $appointmentTime,
             'done_at' => $doneAt,
-            'notes' => fake()->optional(0.5)->randomElement([
+            'notes' => $this->faker->optional(0.5)->randomElement([
                 'طلب إسعافي نسبيًا',
                 'تمت مراجعة الملف الطبي',
                 'ينتظر توفر موعد مناسب',

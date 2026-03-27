@@ -34,18 +34,20 @@ class UserFactory extends Factory
      */
     public function definition(): array
     {
-        $name = fake('ar_SA')->randomElement($this->firstNames) . ' ' . fake('ar_SA')->randomElement($this->lastNames);
+        $arabicFaker = \Faker\Factory::create('ar_SA');
+
+        $name = $arabicFaker->randomElement($this->firstNames) . ' ' . $arabicFaker->randomElement($this->lastNames);
 
         return [
             'name' => $name,
-            'username' => fake()->unique()->userName(),
-            'email' => fake()->unique()->userName() . '@mri.local',
-            'phone' => '09' . fake()->numerify('########'),
+            'username' => $this->faker->unique()->userName(),
+            'email' => $this->faker->unique()->userName() . '@mri.local',
+            'phone' => '09' . $this->faker->numerify('########'),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
-            'role' => fake()->randomElement(['nurse', 'nurse', 'nurse', 'archive']),
-            'is_active' => fake()->boolean(90),
-            'last_login_at' => fake()->optional(0.8)->dateTimeBetween('-10 days', 'now'),
+            'role' => $this->faker->randomElement(['nurse', 'nurse', 'nurse', 'archive']),
+            'is_active' => $this->faker->boolean(90),
+            'last_login_at' => $this->faker->optional(0.8)->dateTimeBetween('-10 days', 'now'),
             'remember_token' => Str::random(10),
         ];
     }

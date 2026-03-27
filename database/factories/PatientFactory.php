@@ -29,30 +29,32 @@ class PatientFactory extends Factory
 
     public function definition(): array
     {
-        $gender = fake()->randomElement(['male', 'female']);
+        $arabicFaker = \Faker\Factory::create('ar_SA');
+
+        $gender = $this->faker->randomElement(['male', 'female']);
         $firstName = $gender === 'male'
-            ? fake('ar_SA')->randomElement($this->firstNamesMale)
-            : fake('ar_SA')->randomElement($this->firstNamesFemale);
-        $fatherName = fake('ar_SA')->randomElement($this->fatherNames);
-        $lastName = fake('ar_SA')->randomElement($this->lastNames);
+            ? $arabicFaker->randomElement($this->firstNamesMale)
+            : $arabicFaker->randomElement($this->firstNamesFemale);
+        $fatherName = $arabicFaker->randomElement($this->fatherNames);
+        $lastName = $arabicFaker->randomElement($this->lastNames);
 
         return [
             'first_name' => $firstName,
             'father_name' => $fatherName,
             'last_name' => $lastName,
             'full_name' => "{$firstName} {$fatherName} {$lastName}",
-            'national_id' => fake()->unique()->numerify('###########'),
-            'mobile' => '09' . fake()->numerify('########'),
+            'national_id' => $this->faker->unique()->numerify('###########'),
+            'mobile' => '09' . $this->faker->numerify('########'),
             'gender' => $gender,
-            'birth_date' => fake()->dateTimeBetween('-80 years', '-18 years'),
-            'address' => fake('ar_SA')->randomElement([
+            'birth_date' => $this->faker->dateTimeBetween('-80 years', '-18 years'),
+            'address' => $arabicFaker->randomElement([
                 'حمص - الوعر',
                 'حمص - عكرمة',
                 'حمص - الزهراء',
                 'حمص - الخالدية',
                 'حمص - كرم الشامي',
             ]),
-            'notes' => fake()->optional(0.4)->randomElement([
+            'notes' => $this->faker->optional(0.4)->randomElement([
                 'مراجع للمرة الأولى',
                 'يوجد تقرير سابق',
                 'يلزم متابعة خلال أسبوع',
