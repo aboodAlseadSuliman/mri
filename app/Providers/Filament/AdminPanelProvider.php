@@ -3,9 +3,12 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Pages\Dashboard;
+use App\Filament\Widgets\AverageWaitingTimeChart;
+use App\Filament\Widgets\CompletedRequestsTrendChart;
 use App\Filament\Widgets\MonthlyCompletedRejectedChart;
 use App\Filament\Widgets\MriRequestsStatsOverview;
-use App\Filament\Widgets\YearlyRequestStatusPieChart;
+use App\Filament\Widgets\RequestsByMriTypeChart;
+use App\Filament\Widgets\UsersPerformanceChart;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -42,8 +45,10 @@ class AdminPanelProvider extends PanelProvider
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->widgets([
                 MriRequestsStatsOverview::class,
+                CompletedRequestsTrendChart::class,
+                RequestsByMriTypeChart::class,
                 MonthlyCompletedRejectedChart::class,
-                YearlyRequestStatusPieChart::class,
+                AverageWaitingTimeChart::class,
                 AccountWidget::class,
             ])
             ->middleware([

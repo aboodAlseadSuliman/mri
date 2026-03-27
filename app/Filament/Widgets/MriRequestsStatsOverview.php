@@ -10,6 +10,8 @@ class MriRequestsStatsOverview extends BaseWidget
 {
     protected static ?int $sort = 1;
 
+    protected int | string | array $columnSpan = 'full';
+
     protected ?string $heading = 'إحصائيات الطلبات';
 
     protected ?string $description = 'ملخص سريع لحالة طلبات MRI في النظام';
@@ -29,6 +31,25 @@ class MriRequestsStatsOverview extends BaseWidget
         $pendingRequests = (int) $statusCounts->get(MriRequest::STATUS_PENDING, 0);
         $acceptedRequests = (int) $statusCounts->get(MriRequest::STATUS_ACCEPTED, 0);
         $completedRequests = (int) $statusCounts->get(MriRequest::STATUS_DONE, 0);
+        $rejectedRequests = (int) $statusCounts->get(MriRequest::STATUS_REJECTED, 0);
+        $completedToday = MriRequest::query()
+            ->whereNotNull('done_at')
+            ->whereBetween('done_at', [now()->startOfDay(), now()->endOfDay()])
+            ->count();
+        $completedThisMonth = MriRequest::query()
+            ->whereNotNull('done_at')
+            ->whereBetween('done_at', [now()->startOfMonth(), now()->endOfMonth()])
+            ->count();
+        $rejectionRate = $totalRequests > 0
+            ? round(($rejectedRequests / $totalRequests) * 100, 1)
+            : 0;
+        $averageWaitingDays = round(
+            MriRequest::query()
+                ->whereNotNull('done_at')
+                ->get(['requested_at', 'done_at'])
+                ->avg(fn (MriRequest $request): float => $request->requested_at->diffInHours($request->done_at) / 24) ?? 0,
+            1,
+        );
 
         return [
             Stat::make('إجمالي الطلبات', number_format($totalRequests))
@@ -44,9 +65,25 @@ class MriRequestsStatsOverview extends BaseWidget
                 ->descriptionIcon('heroicon-m-check-circle')
                 ->color('info'),
             Stat::make('المنجزة', number_format($completedRequests))
-                ->description('طلبات تم تنفيذها بنجاح')
+                ->description('إجمالي الطلبات المنفذة')
                 ->descriptionIcon('heroicon-m-check-circle')
                 ->color('success'),
+            Stat::make('نسبة الرفض', $rejectionRate . '%')
+                ->description('نسبة الطلبات المرفوضة من إجمالي الطلبات')
+                ->descriptionIcon('heroicon-m-x-circle')
+                ->color($rejectionRate >= 30 ? 'danger' : 'warning'),
+            Stat::make('متوسط مدة الانتظار', $averageWaitingDays . ' يوم')
+                ->description('المدة بين تسجيل الطلب وتنفيذه')
+                ->descriptionIcon('heroicon-m-arrow-path')
+                ->color('gray'),
+            Stat::make('المنفذة اليوم', number_format($completedToday))
+                ->description('طلبات تم إنجازها اليوم')
+                ->descriptionIcon('heroicon-m-sun')
+                ->color('success'),
+            Stat::make('المنفذة هذا الشهر', number_format($completedThisMonth))
+                ->description('طلبات تم إنجازها خلال الشهر الحالي')
+                ->descriptionIcon('heroicon-m-calendar-days')
+                ->color('primary'),
         ];
     }
 }

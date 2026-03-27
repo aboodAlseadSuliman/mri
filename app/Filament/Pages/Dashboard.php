@@ -11,4 +11,12 @@ class Dashboard extends BaseDashboard
     {
         return null;
     }
+
+    public function getColumns(): int | array
+    {
+        return [
+            'md' => 2,
+            'xl' => 2,
+        ];
+    }
 }

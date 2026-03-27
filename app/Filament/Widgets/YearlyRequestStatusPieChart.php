@@ -10,6 +10,11 @@ class YearlyRequestStatusPieChart extends ChartWidget
 {
     use HasMriRequestYearFilter;
 
+    public static function canView(): bool
+    {
+        return false;
+    }
+
     protected static ?int $sort = 3;
 
     protected int | string | array $columnSpan = 1;
