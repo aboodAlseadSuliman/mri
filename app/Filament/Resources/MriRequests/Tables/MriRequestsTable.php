@@ -7,40 +7,54 @@ use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\DatePicker;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
 
 class MriRequestsTable
 {
     public static function configure(Table $table): Table
     {
+        // عرض مبسّط للطبيب المنفّذ: يُخفي بيانات الاستقبال افتراضياً ويُبرز ما يلزم للتنفيذ.
+        $isRadiologist = (bool) auth()->user()?->isRadiologist();
+
         return $table
             ->columns([
                 TextColumn::make('request_number')
                     ->label('رقم الطلب')
                     ->sortable()
-                    ->searchable(),
+                    ->searchable()
+                    ->toggleable(),
                 TextColumn::make('patient.full_name')
                     ->label('المريض')
-                    ->searchable(),
+                    ->searchable()
+                    ->toggleable(),
                 TextColumn::make('mriType.name')
                     ->label('نوع الصورة')
-                    ->searchable(),
+                    ->searchable()
+                    ->toggleable(),
                 TextColumn::make('referring_doctor_name')
                     ->label('الطبيب المحول')
-                    ->searchable(),
+                    ->searchable()
+                    ->toggleable(),
                 TextColumn::make('receivedByUser.name')
                     ->label('الممرض المستلم')
-                    ->searchable(),
+                    ->searchable()
+                    ->toggleable(isToggledHiddenByDefault: $isRadiologist),
                 TextColumn::make('requested_at')
                     ->label('تاريخ الاستلام')
                     ->dateTime()
-                    ->sortable(),
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: $isRadiologist),
                 TextColumn::make('expected_turn_number')
                     ->label('رقم الدور')
                     ->numeric()
-                    ->sortable(),
+                    ->sortable()
+                    ->toggleable(),
                 TextColumn::make('acceptedByUser.name')
                     ->label('قَبِل الطلب')
                     ->visible(fn (): bool => (bool) auth()->user()?->isAdmin())
@@ -64,7 +78,8 @@ class MriRequestsTable
                     ->label('الحالة')
                     ->badge()
                     ->color(fn (string $state): string => MriRequest::getStatusColor($state))
-                    ->formatStateUsing(fn (string $state): string => MriRequest::getStatusLabel($state) ?? $state),
+                    ->formatStateUsing(fn (string $state): string => MriRequest::getStatusLabel($state) ?? $state)
+                    ->toggleable(),
                 TextColumn::make('scheduled_at')
                     ->label('يوم الموعد')
                     ->date()
@@ -82,6 +97,25 @@ class MriRequestsTable
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
+                // مواعيد اليوم: مفعّل افتراضياً للطبيب المنفّذ ليرى ما عليه تنفيذه اليوم.
+                Filter::make('scheduled_today')
+                    ->label('مواعيد اليوم فقط')
+                    ->query(fn (Builder $query): Builder => $query->whereDate('scheduled_at', today()))
+                    ->default($isRadiologist),
+                // فلتر مرضى يوم محدّد: يختار الأدمن/الطبيب تاريخ موعد ويرى مرضاه.
+                Filter::make('scheduled_on')
+                    ->label('مرضى يوم محدّد')
+                    ->schema([
+                        DatePicker::make('date')
+                            ->label('تاريخ الموعد'),
+                    ])
+                    ->query(fn (Builder $query, array $data): Builder => $query->when(
+                        $data['date'] ?? null,
+                        fn (Builder $q, string $date): Builder => $q->whereDate('scheduled_at', $date),
+                    ))
+                    ->indicateUsing(fn (array $data): ?string => filled($data['date'] ?? null)
+                        ? 'موعد: ' . Carbon::parse($data['date'])->translatedFormat('Y-m-d')
+                        : null),
                 SelectFilter::make('request_status')
                     ->label('الحالة')
                     ->options(MriRequest::getStatusOptions()),
