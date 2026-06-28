@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\MriRequests\Tables;
 
 use App\Models\MriRequest;
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -40,6 +41,14 @@ class MriRequestsTable
                     ->label('رقم الدور')
                     ->numeric()
                     ->sortable(),
+                TextColumn::make('acceptedByUser.name')
+                    ->label('قَبِل الطلب')
+                    ->visible(fn (): bool => (bool) auth()->user()?->isAdmin())
+                    ->toggleable(),
+                TextColumn::make('doneByUser.name')
+                    ->label('نفّذ الطلب')
+                    ->visible(fn (): bool => (bool) auth()->user()?->isAdmin())
+                    ->toggleable(),
                 TextColumn::make('priority_level')
                     ->label('الأولوية')
                     ->badge()
@@ -57,13 +66,8 @@ class MriRequestsTable
                     ->color(fn (string $state): string => MriRequest::getStatusColor($state))
                     ->formatStateUsing(fn (string $state): string => MriRequest::getStatusLabel($state) ?? $state),
                 TextColumn::make('scheduled_at')
-                    ->label('تاريخ الموعد')
+                    ->label('يوم الموعد')
                     ->date()
-                    ->sortable()
-                    ->toggleable(),
-                TextColumn::make('appointment_time')
-                    ->label('وقت الموعد')
-                    ->time('H:i')
                     ->sortable()
                     ->toggleable(),
                 TextColumn::make('done_at')
@@ -94,8 +98,25 @@ class MriRequestsTable
                     ->label('الممرض المستلم')
                     ->relationship('receivedByUser', 'name'),
             ])
+            ->recordActionsColumnLabel('العمليات')
             ->recordActions([
-                EditAction::make(),
+                Action::make('markAsDone')
+                    ->label('تم الإنجاز')
+                    ->icon('heroicon-o-check-circle')
+                    ->color('success')
+                    ->button()
+                    ->requiresConfirmation()
+                    ->modalHeading('تأكيد إنجاز الطلب')
+                    ->modalDescription('سيتم تغيير حالة الطلب إلى "تم التنفيذ" وتسجيل وقتك واسمك كمنفّذ للصورة.')
+                    ->visible(fn (MriRequest $record): bool => auth()->user()?->can('complete', $record) ?? false)
+                    ->action(fn (MriRequest $record) => $record->update([
+                        'request_status' => MriRequest::STATUS_DONE,
+                    ])),
+                EditAction::make()
+                    ->label('تعديل')
+                    ->icon('heroicon-o-pencil-square')
+                    ->button()
+                    ->color('gray'),
             ])
             ->defaultSort('requested_at', 'desc')
             ->toolbarActions([

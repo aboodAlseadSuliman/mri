@@ -46,6 +46,7 @@ class UserForm
                         'admin' => 'مدير',
                         'nurse' => 'ممرض',
                         'archive' => 'أرشفة',
+                        'radiologist' => 'الطبيب المنفّذ',
                     ])
                     ->native(false)
                     ->required()

@@ -32,6 +32,18 @@ class DatabaseSeeder extends Seeder
             'email_verified_at' => now(),
         ]);
 
+        User::updateOrCreate([
+            'email' => 'radiologist@mri.local',
+        ], [
+            'name' => 'الطبيب المنفّذ',
+            'username' => 'radiologist',
+            'phone' => '0988888888',
+            'password' => Hash::make('password'),
+            'role' => 'radiologist',
+            'is_active' => true,
+            'email_verified_at' => now(),
+        ]);
+
         if (User::query()->count() < 15) {
             User::factory(15 - User::query()->count())->create([
                 'is_active' => true,

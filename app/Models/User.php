@@ -51,8 +51,23 @@ class User extends Authenticatable implements FilamentUser
         return $this->hasMany(RequestStatusHistory::class, 'changed_by_user_id');
     }
 
+    public function performedMriRequests(): HasMany
+    {
+        return $this->hasMany(MriRequest::class, 'done_by_user_id');
+    }
+
     public function canAccessPanel(Panel $panel): bool
     {
-        return $this->is_active && in_array($this->role, ['admin', 'nurse', 'archive'], true);
+        return $this->is_active && in_array($this->role, ['admin', 'nurse', 'archive', 'radiologist'], true);
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+
+    public function isRadiologist(): bool
+    {
+        return $this->role === 'radiologist';
     }
 }

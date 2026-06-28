@@ -36,11 +36,13 @@ class UsersTable
                     ->color(fn (string $state): string => match ($state) {
                         'admin' => 'danger',
                         'archive' => 'warning',
+                        'radiologist' => 'info',
                         default => 'success',
                     })
                     ->formatStateUsing(fn (string $state): string => match ($state) {
                         'admin' => 'مدير',
                         'archive' => 'أرشفة',
+                        'radiologist' => 'الطبيب المنفّذ',
                         default => 'ممرض',
                     }),
                 IconColumn::make('is_active')
@@ -63,6 +65,7 @@ class UsersTable
                         'admin' => 'مدير',
                         'nurse' => 'ممرض',
                         'archive' => 'أرشفة',
+                        'radiologist' => 'الطبيب المنفّذ',
                     ]),
                 TernaryFilter::make('is_active')
                     ->label('الحساب فعال'),
